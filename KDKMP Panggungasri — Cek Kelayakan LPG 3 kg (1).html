@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KDKMP Panggungasri — Cek Kelayakan LPG 3 kg</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { font-family: 'Inter', system-ui, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (max-width: 640px) {
+      .hide-scrollbar::-webkit-scrollbar { display: none; }
+      .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="flame" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">KDKMP Panggungasri</h1>
+            <p class="text-xs text-slate-500 truncate">Sistem Kelayakan LPG 3 kg</p>
+          </div>
+        </div>
+
+        <!-- Role Switcher -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex bg-slate-100 p-1 rounded-lg border border-slate-200" role="group" aria-label="Pilih Peran">
+            <button type="button" id="roleBtnManajer" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>Manajer</span>
+            </button>
+            <button type="button" id="roleBtnPetugas" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+              <span>Petugas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1 overflow-x-auto hide-scrollbar -mb-px" aria-label="Navigasi Utama">
+        <button type="button" data-tab="cek" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5">
+          <i data-lucide="search-check" class="w-4 h-4"></i>
+          <span>Cek Kelayakan</span>
+        </button>
+        <button type="button" data-tab="input" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Input Transaksi</span>
+        </button>
+        <button type="button" data-tab="riwayat" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Riwayat per NIK</span>
+        </button>
+        <button type="button" data-tab="data" class="tab-btn whitespace-nowrap px-3.5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1.5">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>Data &amp; Link Tim</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Demo Banner -->
+  <div id="demoBanner" class="bg-amber-50 border-b border-amber-200 hidden">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+      <div class="flex items-center gap-2">
+        <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span>Saat ini memuat <strong>data contoh</strong> untuk simulasi. Anda dapat menghapusnya kapan saja sebelum memasukkan riwayat asli KDKMP Panggungasri.</span>
+      </div>
+      <button type="button" id="btnDismissClearDemo" class="font-semibold text-amber-800 hover:text-amber-950 underline underline-offset-2 whitespace-nowrap">
+        Hapus Data Contoh
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Ringkasan Statistik">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>NIK Terdaftar</span>
+          <i data-lucide="id-card" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <div id="kpiTotalNik" class="text-2xl font-bold text-slate-900 tabular-nums">0</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Pembeli unik tercatat</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-emerald-700 text-xs font-medium mb-1">
+          <span>Layak Hari Ini</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <div id="kpiEligible" class="text-2xl font-bold text-emerald-700 tabular-nums">0</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">&ge; 7 hari sejak beli terakhir</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-rose-700 text-xs font-medium mb-1">
+          <span>Belum Layak</span>
+          <i data-lucide="clock" class="w-4 h-4 text-rose-500"></i>
+        </div>
+        <div id="kpiIneligible" class="text-2xl font-bold text-rose-700 tabular-nums">0</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">&lt; 7 hari sejak beli terakhir</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
+          <span>Total Tabung</span>
+          <i data-lucide="package" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <div id="kpiTotalCylinders" class="text-2xl font-bold text-slate-900 tabular-nums">0</div>
+        <div id="kpiTotalTxSub" class="text-[11px] text-slate-500 mt-0.5">Dari 0 transaksi</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: CEK KELAYAKAN -->
+    <section id="view-cek" class="tab-view space-y-5 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Cek Kelayakan Pembeli LPG 3 kg</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Aturan: dapat membeli jika pembelian terakhir <strong class="text-slate-700">&ge; 7 hari</strong>, tidak dapat membeli jika <strong class="text-slate-700">&lt; 7 hari</strong>.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 self-start sm:self-auto">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+            <label for="checkDateInput" class="font-medium whitespace-nowrap">Tanggal Cek:</label>
+            <input type="date" id="checkDateInput" class="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer" />
+          </div>
+        </div>
+
+        <form id="checkForm" class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              type="text"
+              id="checkNikInput"
+              inputmode="numeric"
+              maxlength="20"
+              placeholder="Masukkan 16 digit NIK pembeli (contoh: 3505010000000001)"
+              class="w-full pl-11 pr-10 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm sm:text-base font-medium tabular-nums transition-all"
+            />
+            <button type="button" id="btnClearNik" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md" aria-label="Hapus NIK">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <button type="submit" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2 shrink-0">
+            <i data-lucide="scan-search" class="w-4 h-4"></i>
+            <span>Cek Kelayakan</span>
+          </button>
+        </form>
+
+        <!-- Quick test chips -->
+        <div id="quickChipsContainer" class="mt-3 flex flex-wrap items-center gap-2 text-xs"></div>
+      </div>
+
+      <!-- Result Container -->
+      <div id="checkResultContainer"></div>
+    </section>
+
+    <!-- TAB 2: INPUT TRANSAKSI -->
+    <section id="view-input" class="tab-view hidden space-y-5 fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <!-- Form Single Input -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center gap-2.5 mb-1">
+            <i data-lucide="receipt" class="w-5 h-5 text-brand-600"></i>
+            <h2 class="text-lg font-bold text-slate-900">Catat Transaksi Baru</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mb-5">Setiap transaksi yang dicatat langsung menjadi dasar penentuan kelayakan 7 hari berikutnya.</p>
+
+          <form id="txForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label for="txNik" class="block text-xs font-semibold text-slate-700 mb-1.5">NIK Pembeli <span class="text-rose-500">*</span></label>
+                <input type="text" id="txNik" inputmode="numeric" maxlength="20" required placeholder="Contoh: 3505010000000001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm font-medium tabular-nums" />
+                <div id="txNikLiveStatus" class="mt-1.5 text-xs min-h-[18px]"></div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="txName" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Pembeli <span class="text-rose-500">*</span></label>
+                <input type="text" id="txName" required placeholder="Nama lengkap sesuai KTP" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label for="txDate" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Pembelian <span class="text-rose-500">*</span></label>
+                <input type="date" id="txDate" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm" />
+              </div>
+
+              <div>
+                <label for="txQty" class="block text-xs font-semibold text-slate-700 mb-1.5">Jumlah Tabung <span class="text-rose-500">*</span></label>
+                <input type="number" id="txQty" min="1" max="10" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm tabular-nums" />
+              </div>
+
+              <div>
+                <label for="txCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Pembeli</label>
+                <select id="txCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                  <option value="Rumah Tangga">Rumah Tangga</option>
+                  <option value="Usaha Mikro">Usaha Mikro</option>
+                  <option value="Petani/Nelayan">Petani/Nelayan</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="txOfficer" class="block text-xs font-semibold text-slate-700 mb-1.5">Petugas Pencatat</label>
+                <input type="text" id="txOfficer" placeholder="Nama petugas / Manajer" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="txNote" class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan (Opsional)</label>
+                <input type="text" id="txNote" placeholder="Contoh: Pembelian reguler / RT 02" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm" />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Transaksi</span>
+              </button>
+              <button type="button" id="btnResetTxForm" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-sm transition-all">
+                Reset Form
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Bulk Import Panel -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center gap-2.5 mb-1">
+            <i data-lucide="file-spreadsheet" class="w-5 h-5 text-brand-600"></i>
+            <h2 class="text-lg font-bold text-slate-900">Impor Massal (CSV)</h2>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">Masukkan banyak riwayat transaksi sekaligus dari Excel/CSV. Format kolom: <code class="bg-slate-100 px-1 py-0.5 rounded text-[11px]">NIK, Nama, Tanggal (YYYY-MM-DD), Jumlah, Kategori, Petugas</code></p>
+
+          <div class="space-y-3 flex-1 flex flex-col">
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition-colors">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Pilih File CSV</span>
+                <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" />
+              </label>
+              <button type="button" id="btnDownloadTemplate" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Unduh Template</span>
+              </button>
+            </div>
+
+            <textarea
+              id="bulkPasteInput"
+              rows="6"
+              placeholder="Atau tempel (paste) baris data di sini:&#10;3505010000000099,Budi Santoso,2026-12-10,1,Rumah Tangga,Sari&#10;3505010000000098,Ani Wijaya,2026-12-15,1,Usaha Mikro,Manajer"
+              class="w-full p-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-500/20 outline-none text-xs font-mono flex-1 resize-none"
+            ></textarea>
+
+            <button type="button" id="btnImportPaste" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+              <i data-lucide="list-plus" class="w-4 h-4"></i>
+              <span>Impor Baris Transaksi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-900">10 Transaksi Terbaru</h3>
+          <button type="button" id="btnGoToAllHistory" class="text-xs font-semibold text-brand-700 hover:text-brand-800">Lihat Semua per NIK &rarr;</button>
+        </div>
+        <div id="recentTxContainer" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RIWAYAT PER NIK -->
+    <section id="view-riwayat" class="tab-view hidden space-y-4 fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Riwayat Pembelian per NIK</h2>
+            <p class="text-xs text-slate-500">Daftar seluruh pembeli LPG 3 kg di KDKMP Panggungasri beserta status kelayakan pada tanggal <strong id="historyRefDateLabel">-</strong>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative flex-1 sm:flex-none sm:w-64">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="historySearchInput" placeholder="Cari NIK atau nama..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm focus:border-brand-600 outline-none" />
+            </div>
+            <select id="historySortSelect" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm focus:border-brand-600 outline-none">
+              <option value="latest">Terbaru Membeli</option>
+              <option value="oldest">Terlama Membeli</option>
+              <option value="most">Transaksi Terbanyak</option>
+              <option value="name">Nama (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Filter chips -->
+        <div class="flex flex-wrap gap-2" id="historyFilterGroup">
+          <button type="button" data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">Semua</button>
+          <button type="button" data-filter="eligible" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">Dapat Membeli (&ge; 7 hari)</button>
+          <button type="button" data-filter="ineligible" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors">Tidak Dapat Membeli (&lt; 7 hari)</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div id="nikTableContainer" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA & LINK TIM -->
+    <section id="view-data" class="tab-view hidden space-y-5 fade-in">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Backup & Export -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="hard-drive" class="w-5 h-5 text-brand-600"></i>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Kelola Data Transaksi</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600">Data tersimpan otomatis di browser perangkat ini (<code class="bg-slate-100 px-1 py-0.5 rounded text-xs">localStorage</code>). Gunakan ekspor/impor untuk memindahkan data antar perangkat petugas.</p>
+
+          <div class="space-y-2.5 pt-1">
+            <button type="button" id="btnExportCsv" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span>Ekspor Semua Riwayat ke CSV (Excel)</span>
+            </button>
+            <button type="button" id="btnExportJson" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="download-cloud" class="w-4 h-4"></i>
+              <span>Unduh File Backup (JSON)</span>
+            </button>
+            <label class="cursor-pointer w-full py-2.5 px-4 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+              <span>Pulihkan Backup (JSON)</span>
+              <input type="file" id="jsonRestoreInput" accept=".json" class="hidden" />
+            </label>
+          </div>
+
+          <div id="managerDangerZone" class="pt-4 mt-2 border-t border-slate-100 space-y-2">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Kontrol Manajer</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnLoadDemo" class="px-3.5 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Muat Ulang Data Contoh</button>
+              <button type="button" id="btnClearAllData" class="px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus Semua Transaksi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deployment / Share Link Guide -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="globe" class="w-5 h-5 text-brand-600"></i>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Cara Bagikan Link ke Petugas</h2>
+          </div>
+          <ol class="text-xs sm:text-sm text-slate-600 space-y-3 list-decimal list-inside leading-relaxed">
+            <li><strong class="text-slate-800">Unggah file HTML ini ke hosting gratis</strong> seperti <em>Netlify Drop</em> atau <em>GitHub Pages</em> agar mendapatkan link website aktif (misal <code class="bg-slate-100 px-1 py-0.5 rounded text-xs">kdkmp-lpg.netlify.app</code>) yang bisa dibuka di HP manajer dan petugas.</li>
+            <li><strong class="text-slate-800">Kirim backup saat pergantian shift</strong> melalui menu <em>Unduh Backup (JSON)</em> &rarr; kirim via WhatsApp grup petugas &rarr; petugas memilih <em>Pulihkan Backup (JSON)</em>.</li>
+            <li><strong class="text-slate-800">Ingin sinkron otomatis real-time antar HP?</strong> Sambungkan file ini ke database bersama (misalnya <em>Google Sheets + Apps Script</em>, <em>Firebase Firestore</em>, atau <em>Supabase</em>) supaya setiap transaksi dari satu HP langsung terlihat di semua perangkat tanpa ekspor manual.</li>
+          </ol>
+
+          <div class="bg-brand-50 border border-brand-200 rounded-xl p-3.5 text-xs text-brand-900 flex items-start gap-2.5">
+            <i data-lucide="shield" class="w-4 h-4 text-brand-700 shrink-0 mt-0.5"></i>
+            <div>
+              <strong>Privasi Data Kependudukan:</strong> NIK adalah data pribadi. Jika website diunggah ke internet publik, pastikan dilindungi autentikasi login/password (misalnya lewat Firebase Auth atau Google Workspace) agar tidak sembarang orang bisa membuka riwayat pembeli.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>&copy; KDKMP Panggungasri &middot; Pengawasan Distribusi LPG 3 kg</span>
+      <span>Aturan kelayakan: jeda minimal <strong class="text-slate-700">7 hari</strong> antar pembelian per NIK</span>
+    </div>
+  </footer>
+
+  <!-- NIK Detail Modal -->
+  <div id="nikDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div>
+          <h3 id="modalNikTitle" class="text-base font-bold text-slate-900">Detail Riwayat NIK</h3>
+          <p id="modalNikSub" class="text-xs text-slate-500 tabular-nums mt-0.5"></p>
+        </div>
+        <button type="button" id="btnCloseNikModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalNikBody" class="p-5 overflow-y-auto space-y-4 flex-1"></div>
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button type="button" id="btnModalQuickCheck" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Buka di Cek Kelayakan</button>
+        <button type="button" id="btnCloseNikModalFooter" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+      <div class="p-5 space-y-3">
+        <div class="flex items-start gap-3">
+          <div id="confirmIconWrap" class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Konfirmasi</h3>
+            <p id="confirmMessage" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+        <div id="confirmReasonWrap" class="hidden pt-1">
+          <label for="confirmReasonInput" class="block text-xs font-semibold text-slate-700 mb-1">Alasan Pengecualian (Wajib untuk override)</label>
+          <input type="text" id="confirmReasonInput" placeholder="Contoh: Kebijakan darurat manajer" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:border-brand-600 outline-none" />
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" id="btnConfirmCancel" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">Batal</button>
+        <button type="button" id="btnConfirmOk" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'kdkmp_panggungasri_lpg_v1';
+      const DEMO_FLAG_KEY = 'kdkmp_panggungasri_lpg_is_demo_v1';
+      const ROLE_KEY = 'kdkmp_panggungasri_lpg_role_v1';
+
+      // ---------- Date Helpers ----------
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDaysISO(isoDate, days) {
+        const parts = isoDate.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dt.setDate(dt.getDate() + days);
+        return toISODate(dt);
+      }
+
+      function diffDaysISO(laterISO, earlierISO) {
+        const a = laterISO.split('-').map(Number);
+        const b = earlierISO.split('-').map(Number);
+        const msA = Date.UTC(a[0], a[1] - 1, a[2]);
+        const msB = Date.UTC(b[0], b[1] - 1, b[2]);
+        return Math.floor((msA - msB) / 86400000);
+      }
+
+      const ID_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const ID_MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      function formatDateID(isoDate, long = false) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '-';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        return `${d} ${long ? ID_MONTHS_LONG[m - 1] : ID_MONTHS[m - 1]} ${y}`;
+      }
+
+      function normalizeNik(raw) {
+        return String(raw || '').replace(/\D/g, '');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateId() {
+        return 'tx_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // ---------- Sample / Demo Data ----------
+      function buildDemoTransactions() {
+        const today = toISODate(new Date());
+        return [
+          { id: 'demo_1', nik: '3505010000000001', name: 'Slamet Raharjo', date: addDaysISO(today, -3), qty: 1, category: 'Rumah Tangga', officer: 'Petugas Rina', note: 'Data contoh' },
+          { id: 'demo_2', nik: '3505010000000001', name: 'Slamet Raharjo', date: addDaysISO(today, -12), qty: 1, category: 'Rumah Tangga', officer: 'Manajer', note: 'Data contoh' },
+          { id: 'demo_3', nik: '3505010000000002', name: 'Siti Aminah', date: addDaysISO(today, -7), qty: 1, category: 'Rumah Tangga', officer: 'Petugas Rina', note: 'Data contoh (tepat 7 hari)' },
+          { id: 'demo_4', nik: '3505010000000002', name: 'Siti Aminah', date: addDaysISO(today, -16), qty: 1, category: 'Rumah Tangga', officer: 'Petugas Andi', note: 'Data contoh' },
+          { id: 'demo_5', nik: '3505010000000003', name: 'Warung Bu Yanti', date: addDaysISO(today, -1), qty: 2, category: 'Usaha Mikro', officer: 'Manajer', note: 'Data contoh' },
+          { id: 'demo_6', nik: '3505010000000003', name: 'Warung Bu Yanti', date: addDaysISO(today, -10), qty: 2, category: 'Usaha Mikro', officer: 'Petugas Rina', note: 'Data contoh' },
+          { id: 'demo_7', nik: '3505010000000004', name: 'Agus Setiawan', date: addDaysISO(today, -11), qty: 1, category: 'Rumah Tangga', officer: 'Petugas Andi', note: 'Data contoh' },
+          { id: 'demo_8', nik: '3505010000000005', name: 'Mulyani', date: addDaysISO(today, -5), qty: 1, category: 'Rumah Tangga', officer: 'Petugas Rina', note: 'Data contoh' },
+          { id: 'demo_9', nik: '3505010000000006', name: 'Heri Purnomo', date: addDaysISO(today, -14), qty: 1, category: 'Petani/Nelayan', officer: 'Manajer', note: 'Data contoh' },
+          { id: 'demo_10', nik: '3505010000000007', name: 'Dwi Lestari', date: addDaysISO(today, -6), qty: 1, category: 'Rumah Tangga', officer: 'Petugas Andi', note: 'Data contoh (sisa 1 hari)' }
+        ];
+      }
+
+      // ---------- State ----------
+      const state = {
+        transactions: [],
+        isDemo: false,
+        role: 'manajer', // 'manajer' | 'petugas'
+        activeTab: 'cek',
+        checkDate: toISODate(new Date()),
+        lastCheckedNik: '',
+        historyFilter: 'all',
+        historySearch: '',
+        historySort: 'latest',
+        modalNik: null
+      };
+
+      function loadState() {
+        try {
+          const savedRole = localStorage.getItem(ROLE_KEY);
+          if (savedRole === 'manajer' || savedRole === 'petugas') {
+            state.role = savedRole;
+          }
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.transactions = parsed;
+              state.isDemo = localStorage.getItem(DEMO_FLAG_KEY) === 'true';
+              return;
+            }
+          }
+        } catch (e) {
+          // Ignore storage read errors in restricted contexts
+        }
+        state.transactions = buildDemoTransactions();
+        state.isDemo = true;
+        saveState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
+          localStorage.setItem(DEMO_FLAG_KEY, state.isDemo ? 'true' : 'false');
+          localStorage.setItem(ROLE_KEY, state.role);
+        } catch (e) {
+          // Ignore storage write errors
+        }
+      }
+
+      // ---------- Domain Logic ----------
+      function getTransactionsForNik(nik) {
+        const clean = normalizeNik(nik);
+        return state.transactions
+          .filter(t => normalizeNik(t.nik) === clean)
+          .sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.id.localeCompare(a.id)));
+      }
+
+      function evaluateNik(nik, refDateISO) {
+        const clean = normalizeNik(nik);
+        const history = getTransactionsForNik(clean);
+        if (history.length === 0) {
+          return {
+            nik: clean,
+            name: null,
+            eligible: true,
+            isFirstTime: true,
+            lastTx: null,
+            daysSince: null,
+            daysRemaining: 0,
+            nextEligibleDate: refDateISO,
+            totalTx: 0,
+            totalQty: 0,
+            history: []
+          };
+        }
+
+        // Latest transaction on or before refDateISO (fallback to absolute latest if all are future)
+        const onOrBefore = history.filter(t => t.date <= refDateISO);
+        const lastTx = onOrBefore.length > 0 ? onOrBefore[0] : history[0];
+        const daysSince = diffDaysISO(refDateISO, lastTx.date);
+        const eligible = daysSince >= 7;
+        const daysRemaining = eligible ? 0 : Math.max(0, 7 - daysSince);
+        const nextEligibleDate = addDaysISO(lastTx.date, 7);
+        const totalQty = history.reduce((sum, t) => sum + (Number(t.qty) || 1), 0);
+
+        return {
+          nik: clean,
+          name: lastTx.name || history[0].name || 'Tanpa Nama',
+          category: lastTx.category || 'Rumah Tangga',
+          eligible,
+          isFirstTime: false,
+          lastTx,
+          daysSince,
+          daysRemaining,
+          nextEligibleDate,
+          totalTx: history.length,
+          totalQty,
+          history
+        };
+      }
+
+      function getAllNikSummaries(refDateISO) {
+        const map = new Map();
+        for (const tx of state.transactions) {
+          const clean = normalizeNik(tx.nik);
+          if (!clean) continue;
+          if (!map.has(clean)) map.set(clean, []);
+          map.get(clean).push(tx);
+        }
+        const summaries = [];
+        for (const nik of map.keys()) {
+          summaries.push(evaluateNik(nik, refDateISO));
+        }
+        return summaries;
+      }
+
+      // ---------- UI Helpers ----------
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const styles = {
+          success: 'bg-emerald-900 text-white border-emerald-700',
+          error: 'bg-rose-900 text-white border-rose-700',
+          info: 'bg-slate-900 text-white border-slate-700',
+          warning: 'bg-amber-800 text-white border-amber-600'
+        };
+        const icons = {
+          success: 'check-circle-2',
+          error: 'alert-circle',
+          info: 'info',
+          warning: 'alert-triangle'
+        };
+        el.className = `pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium fade-in ${styles[type] || styles.info}`;
+        el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0 mt-0.5"></i><span class="flex-1">${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      let confirmCallback = null;
+      function openConfirmModal({ title, message, okText = 'Lanjutkan', okClass = 'bg-rose-600 hover:bg-rose-700', requireReason = false, onConfirm }) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('btnConfirmOk');
+        okBtn.textContent = okText;
+        okBtn.className = `px-4 py-2 rounded-lg text-white text-xs font-semibold ${okClass}`;
+
+        const reasonWrap = document.getElementById('confirmReasonWrap');
+        const reasonInput = document.getElementById('confirmReasonInput');
+        if (requireReason) {
+          reasonWrap.classList.remove('hidden');
+          reasonInput.value = '';
+        } else {
+          reasonWrap.classList.add('hidden');
+        }
+
+        confirmCallback = { onConfirm, requireReason };
+        const modal = document.getElementById('confirmModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        lucide.createIcons({ nodes: [modal] });
+      }
+
+      function closeConfirmModal() {
+        const modal = document.getElementById('confirmModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // ---------- Render Functions ----------
+      function renderRoleUI() {
+        const mBtn = document.getElementById('roleBtnManajer');
+        const pBtn = document.getElementById('roleBtnPetugas');
+        if (state.role === 'manajer') {
+          mBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-brand-700 shadow-sm';
+          pBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        } else {
+          pBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 bg-white text-brand-700 shadow-sm';
+          mBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        }
+        const dangerZone = document.getElementById('managerDangerZone');
+        if (dangerZone) {
+          dangerZone.classList.toggle('hidden', state.role !== 'manajer');
+        }
+        const txOfficer = document.getElementById('txOfficer');
+        if (txOfficer && !txOfficer.value) {
+          txOfficer.value = state.role === 'manajer' ? 'Manajer' : 'Petugas';
+        }
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `tab-btn whitespace-nowrap px-3.5 py-2.5 text-sm font-semibold border-b-2 transition-colors flex items-center gap-1.5 ${
+            active
+              ? 'border-brand-600 text-brand-700'
+              : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+          }`;
+        });
+        document.querySelectorAll('.tab-view').forEach(view => {
+          view.classList.toggle('hidden', view.id !== `view-${state.activeTab}`);
+        });
+      }
+
+      function renderDemoBanner() {
+        const banner = document.getElementById('demoBanner');
+        banner.classList.toggle('hidden', !(state.isDemo && state.transactions.length > 0));
+      }
+
+      function renderKPIs() {
+        const summaries = getAllNikSummaries(state.checkDate);
+        const eligibleCount = summaries.filter(s => s.eligible).length;
+        const ineligibleCount = summaries.filter(s => !s.eligible).length;
+        const totalCylinders = state.transactions.reduce((acc, t) => acc + (Number(t.qty) || 1), 0);
+
+        document.getElementById('kpiTotalNik').textContent = summaries.length;
+        document.getElementById('kpiEligible').textContent = eligibleCount;
+        document.getElementById('kpiIneligible').textContent = ineligibleCount;
+        document.getElementById('kpiTotalCylinders').textContent = totalCylinders;
+        document.getElementById('kpiTotalTxSub').textContent = `Dari ${state.transactions.length} transaksi`;
+        document.getElementById('historyRefDateLabel').textContent = formatDateID(state.checkDate, true);
+      }
+
+      function renderQuickChips() {
+        const container = document.getElementById('quickChipsContainer');
+        const allSummaries = getAllNikSummaries(state.checkDate)
+          .sort((a, b) => (b.lastTx.date > a.lastTx.date ? 1 : -1));
+        const eligiblePick = allSummaries.filter(s => s.eligible).slice(0, 2);
+        const ineligiblePick = allSummaries.filter(s => !s.eligible).slice(0, 2);
+        const summaries = [...eligiblePick, ...ineligiblePick];
+
+        if (summaries.length === 0) {
+          container.innerHTML = `<span class="text-slate-400">Belum ada data NIK. Tambahkan transaksi di tab <strong>Input Transaksi</strong>.</span>`;
+          return;
+        }
+        container.innerHTML =
+          `<span class="text-slate-500 font-medium">Uji cepat:</span>` +
+          summaries
+            .map(s => {
+              const dot = s.eligible ? 'bg-emerald-500' : 'bg-rose-500';
+              return `<button type="button" data-quick-nik="${escapeHtml(s.nik)}" class="quick-nik-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors">
+                <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
+                <span>${escapeHtml(s.name)}</span>
+              </button>`;
+            })
+            .join('');
+
+        container.querySelectorAll('.quick-nik-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nik = btn.dataset.quickNik;
+            document.getElementById('checkNikInput').value = nik;
+            document.getElementById('btnClearNik').classList.remove('hidden');
+            state.lastCheckedNik = nik;
+            renderCheckResult();
+          });
+        });
+      }
+
+      function renderCheckResult() {
+        const container = document.getElementById('checkResultContainer');
+        const clean = normalizeNik(state.lastCheckedNik);
+
+        if (!clean) {
+          container.innerHTML = `
+            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+              <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
+                <i data-lucide="id-card" class="w-6 h-6"></i>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-800">Masukkan NIK untuk mulai memeriksa</h3>
+              <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Sistem akan memeriksa riwayat pembelian terakhir di KDKMP Panggungasri dan menentukan apakah NIK layak membeli LPG 3 kg pada tanggal <strong>${escapeHtml(formatDateID(state.checkDate, true))}</strong>.</p>
+            </div>`;
+          lucide.createIcons({ nodes: [container] });
+          return;
+        }
+
+        const res = evaluateNik(clean, state.checkDate);
+        const nikWarning = clean.length !== 16
+          ? `<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-medium"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Peringatan: NIK terdiri dari ${clean.length} digit (standar KTP adalah 16 digit).</span></div>`
+          : '';
+
+        if (res.eligible) {
+          const subtitle = res.isFirstTime
+            ? 'Belum ada riwayat pembelian sebelumnya untuk NIK ini di KDKMP Panggungasri.'
+            : `Pembelian terakhir <strong>${res.daysSince} hari yang lalu</strong> (${formatDateID(res.lastTx.date, true)}). Sudah memenuhi syarat jeda minimal 7 hari.`;
+          const nextTxName = res.name || '';
+          container.innerHTML = `
+            <div class="space-y-4 fade-in">
+              <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wider">Dapat Membeli</span>
+                      <h3 class="text-xl sm:text-2xl font-extrabold text-emerald-950 mt-1">${escapeHtml(res.name || 'Pembeli Baru')}</h3>
+                      <p class="text-xs sm:text-sm font-mono text-emerald-800 tabular-nums">${escapeHtml(clean)}</p>
+                      <p class="text-xs sm:text-sm text-emerald-900 mt-1.5 leading-relaxed">${subtitle}</p>
+                      ${nikWarning}
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2 shrink-0">
+                    <div class="bg-white/80 rounded-xl border border-emerald-200 px-3.5 py-2 text-center">
+                      <div class="text-[11px] text-emerald-700 font-medium">Total Transaksi</div>
+                      <div class="text-lg font-bold text-emerald-950 tabular-nums">${res.totalTx}x (${res.totalQty} tabung)</div>
+                    </div>
+                    <div class="bg-white/80 rounded-xl border border-emerald-200 px-3.5 py-2 text-center">
+                      <div class="text-[11px] text-emerald-700 font-medium">Status Jeda</div>
+                      <div class="text-sm font-bold text-emerald-950">${res.isFirstTime ? 'Pembelian Pertama' : `${res.daysSince} / 7+ hari`}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Record Form -->
+                <form id="quickRecordForm" class="mt-5 pt-4 border-t border-emerald-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                  <div class="flex-1">
+                    <label for="quickNameInput" class="block text-xs font-semibold text-emerald-900 mb-1">Nama Pembeli</label>
+                    <input type="text" id="quickNameInput" required value="${escapeHtml(nextTxName)}" placeholder="Masukkan nama pembeli" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <div class="w-full sm:w-28">
+                    <label for="quickQtyInput" class="block text-xs font-semibold text-emerald-900 mb-1">Jumlah Tabung</label>
+                    <input type="number" id="quickQtyInput" min="1" max="10" value="1" required class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm tabular-nums outline-none focus:ring-2 focus:ring-emerald-500/30" />
+                  </div>
+                  <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2 shrink-0 h-[38px]">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Catat Pembelian (${escapeHtml(formatDateID(state.checkDate))})</span>
+                  </button>
+                </form>
+              </div>
+              ${renderNikHistoryCardHtml(res)}
+            </div>`;
+
+          document.getElementById('quickRecordForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const nameVal = document.getElementById('quickNameInput').value.trim();
+            const qtyVal = Math.max(1, parseInt(document.getElementById('quickQtyInput').value, 10) || 1);
+            if (!nameVal) {
+              showToast('Nama pembeli wajib diisi.', 'error');
+              return;
+            }
+            addTransaction({
+              nik: clean,
+              name: nameVal,
+              date: state.checkDate,
+              qty: qtyVal,
+              category: res.category || 'Rumah Tangga',
+              officer: state.role === 'manajer' ? 'Manajer' : 'Petugas',
+              note: 'Dicatat dari Cek Kelayakan'
+            });
+            showToast(`Transaksi ${nameVal} berhasil dicatat.`);
+          });
+        } else {
+          const progressPct = Math.min(100, Math.max(5, Math.round((Math.max(0, res.daysSince) / 7) * 100)));
+          const daysText = res.daysSince === 0 ? 'hari ini' : res.daysSince < 0 ? `${Math.abs(res.daysSince)} hari setelah tanggal cek` : `${res.daysSince} hari yang lalu`;
+          container.innerHTML = `
+            <div class="space-y-4 fade-in">
+              <div class="rounded-2xl border-2 border-rose-300 bg-rose-50 p-5 sm:p-6 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <i data-lucide="x-circle" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold uppercase tracking-wider">Tidak Dapat Membeli</span>
+                      <h3 class="text-xl sm:text-2xl font-extrabold text-rose-950 mt-1">${escapeHtml(res.name)}</h3>
+                      <p class="text-xs sm:text-sm font-mono text-rose-800 tabular-nums">${escapeHtml(clean)}</p>
+                      <p class="text-xs sm:text-sm text-rose-900 mt-1.5 leading-relaxed">
+                        Pembelian terakhir dilakukan <strong>${daysText}</strong> (${formatDateID(res.lastTx.date, true)}).
+                        Boleh membeli kembali mulai <strong>${formatDateID(res.nextEligibleDate, true)}</strong> (sisa <strong>${res.daysRemaining} hari</strong>).
+                      </p>
+                      ${nikWarning}
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 sm:flex sm:flex-col gap-2 shrink-0">
+                    <div class="bg-white/80 rounded-xl border border-rose-200 px-3.5 py-2 text-center">
+                      <div class="text-[11px] text-rose-700 font-medium">Boleh Beli Lagi</div>
+                      <div class="text-sm font-bold text-rose-950">${escapeHtml(formatDateID(res.nextEligibleDate))}</div>
+                    </div>
+                    <div class="bg-white/80 rounded-xl border border-rose-200 px-3.5 py-2 text-center">
+                      <div class="text-[11px] text-rose-700 font-medium">Total Transaksi</div>
+                      <div class="text-sm font-bold text-rose-950 tabular-nums">${res.totalTx}x (${res.totalQty} tabung)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 7-day progress bar -->
+                <div class="mt-5 pt-4 border-t border-rose-200">
+                  <div class="flex items-center justify-between text-xs font-semibold text-rose-900 mb-1.5">
+                    <span>Jeda Waktu Berjalan</span>
+                    <span class="tabular-nums">${Math.max(0, res.daysSince)} dari 7 hari</span>
+                  </div>
+                  <div class="w-full h-3 bg-rose-200/70 rounded-full overflow-hidden">
+                    <div class="h-full bg-rose-600 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+                  </div>
+                </div>
+              </div>
+              ${renderNikHistoryCardHtml(res)}
+            </div>`;
+        }
+
+        attachDeleteButtons(container);
+        lucide.createIcons({ nodes: [container] });
+      }
+
+      function renderNikHistoryCardHtml(res) {
+        if (res.history.length === 0) return '';
+        const canDelete = state.role === 'manajer';
+        const rows = res.history
+          .map(tx => `
+            <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+              <td class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-800 whitespace-nowrap">${escapeHtml(formatDateID(tx.date, true))}</td>
+              <td class="px-4 py-2.5 text-xs sm:text-sm text-slate-700 tabular-nums">${Number(tx.qty) || 1} tabung</td>
+              <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(tx.category || 'Rumah Tangga')}</td>
+              <td class="px-4 py-2.5 text-xs text-slate-600">${escapeHtml(tx.officer || '-')}</td>
+              <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(tx.note || '-')}</td>
+              ${canDelete ? `<td class="px-4 py-2.5 text-right"><button type="button" data-delete-tx="${escapeHtml(tx.id)}" class="p-1 text-slate-400 hover:text-rose-600 rounded-md transition-colors" title="Hapus transaksi"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>` : ''}
+            </tr>`)
+          .join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900">Riwayat Pembelian NIK Ini (${res.history.length})</h4>
+              <span class="text-xs text-slate-500">KDKMP Panggungasri</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                    <th class="px-4 py-2.5">Tanggal</th>
+                    <th class="px-4 py-2.5">Jumlah</th>
+                    <th class="px-4 py-2.5">Kategori</th>
+                    <th class="px-4 py-2.5">Petugas</th>
+                    <th class="px-4 py-2.5">Catatan</th>
+                    ${canDelete ? '<th class="px-4 py-2.5 text-right">Aksi</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      function renderRecentTransactions() {
+        const container = document.getElementById('recentTxContainer');
+        const canDelete = state.role === 'manajer';
+        const recent = [...state.transactions]
+          .sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : b.id.localeCompare(a.id)))
+          .slice(0, 10);
+
+        if (recent.length === 0) {
+          container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Belum ada transaksi tercatat.</div>`;
+          return;
+        }
+        container.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                <th class="px-4 py-2.5">Tanggal</th>
+                <th class="px-4 py-2.5">NIK</th>
+                <th class="px-4 py-2.5">Nama</th>
+                <th class="px-4 py-2.5">Jumlah</th>
+                <th class="px-4 py-2.5">Petugas</th>
+                ${canDelete ? '<th class="px-4 py-2.5 text-right">Aksi</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${recent
+                .map(
+                  tx => `
+                <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+                  <td class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-800 whitespace-nowrap">${escapeHtml(formatDateID(tx.date))}</td>
+                  <td class="px-4 py-2.5 text-xs font-mono text-slate-600 tabular-nums whitespace-nowrap">${escapeHtml(tx.nik)}</td>
+                  <td class="px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-900">${escapeHtml(tx.name)}</td>
+                  <td class="px-4 py-2.5 text-xs text-slate-700 tabular-nums">${Number(tx.qty) || 1} tabung</td>
+                  <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(tx.officer || '-')}</td>
+                  ${canDelete ? `<td class="px-4 py-2.5 text-right"><button type="button" data-delete-tx="${escapeHtml(tx.id)}" class="p-1 text-slate-400 hover:text-rose-600 rounded-md" title="Hapus transaksi"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>` : ''}
+                </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>`;
+        attachDeleteButtons(container);
+        lucide.createIcons({ nodes: [container] });
+      }
+
+      function renderNikTable() {
+        // Filter chips styling
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          const active = btn.dataset.filter === state.historyFilter;
+          btn.className = `filter-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+            active
+              ? 'bg-brand-600 text-white border-brand-600'
+              : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+          }`;
+        });
+
+        let list = getAllNikSummaries(state.checkDate);
+        if (state.historyFilter === 'eligible') list = list.filter(s => s.eligible);
+        if (state.historyFilter === 'ineligible') list = list.filter(s => !s.eligible);
+
+        const q = state.historySearch.trim().toLowerCase();
+        if (q) {
+          list = list.filter(s => s.nik.includes(q.replace(/\D/g, '') || '__none__') || (s.name || '').toLowerCase().includes(q));
+        }
+
+        if (state.historySort === 'latest') {
+          list.sort((a, b) => (b.lastTx.date > a.lastTx.date ? 1 : -1));
+        } else if (state.historySort === 'oldest') {
+          list.sort((a, b) => (a.lastTx.date > b.lastTx.date ? 1 : -1));
+        } else if (state.historySort === 'most') {
+          list.sort((a, b) => b.totalTx - a.totalTx || (b.lastTx.date > a.lastTx.date ? 1 : -1));
+        } else if (state.historySort === 'name') {
+          list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        }
+
+        const container = document.getElementById('nikTableContainer');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">Tidak ada data NIK yang cocok dengan filter pencarian.</div>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                <th class="px-4 py-3">NIK / Nama</th>
+                <th class="px-4 py-3">Pembelian Terakhir</th>
+                <th class="px-4 py-3">Selisih Hari</th>
+                <th class="px-4 py-3">Layak Kembali</th>
+                <th class="px-4 py-3">Total Beli</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list
+                .map(s => {
+                  const badge = s.eligible
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Dapat Membeli</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Tidak Dapat (${s.daysRemaining} hr lagi)</span>`;
+                  return `
+                  <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+                    <td class="px-4 py-3">
+                      <div class="text-sm font-semibold text-slate-900">${escapeHtml(s.name)}</div>
+                      <div class="text-xs font-mono text-slate-500 tabular-nums">${escapeHtml(s.nik)}</div>
+                    </td>
+                    <td class="px-4 py-3 text-xs sm:text-sm text-slate-700 whitespace-nowrap">${escapeHtml(formatDateID(s.lastTx.date))}</td>
+                    <td class="px-4 py-3 text-xs sm:text-sm font-semibold tabular-nums ${s.eligible ? 'text-emerald-700' : 'text-rose-700'} whitespace-nowrap">${s.daysSince} hari</td>
+                    <td class="px-4 py-3 text-xs sm:text-sm text-slate-600 whitespace-nowrap">${escapeHtml(formatDateID(s.nextEligibleDate))}</td>
+                    <td class="px-4 py-3 text-xs sm:text-sm text-slate-700 tabular-nums whitespace-nowrap">${s.totalTx}x (${s.totalQty} tbg)</td>
+                    <td class="px-4 py-3">${badge}</td>
+                    <td class="px-4 py-3 text-right">
+                      <button type="button" data-open-nik="${escapeHtml(s.nik)}" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors whitespace-nowrap">
+                        Lihat Riwayat
+                      </button>
+                    </td>
+                  </tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>`;
+
+        container.querySelectorAll('[data-open-nik]').forEach(btn => {
+          btn.addEventListener('click', () => openNikDetailModal(btn.dataset.openNik));
+        });
+      }
+
+      function openNikDetailModal(nik) {
+        const res = evaluateNik(nik, state.checkDate);
+        state.modalNik = res.nik;
+        document.getElementById('modalNikTitle').textContent = res.name || 'Detail NIK';
+        document.getElementById('modalNikSub').textContent = `NIK: ${res.nik} · ${res.totalTx} transaksi (${res.totalQty} tabung)`;
+
+        const statusBanner = res.eligible
+          ? `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i><span><strong>Dapat membeli</strong> pada ${formatDateID(state.checkDate, true)} (jeda ${res.daysSince} hari).</span></div>`
+          : `<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex items-center gap-2.5"><i data-lucide="x-circle" class="w-5 h-5 text-rose-600 shrink-0"></i><span><strong>Tidak dapat membeli</strong> (jeda baru ${res.daysSince} hari). Boleh membeli lagi mulai <strong>${formatDateID(res.nextEligibleDate, true)}</strong>.</span></div>`;
+
+        const body = document.getElementById('modalNikBody');
+        body.innerHTML = statusBanner + renderNikHistoryCardHtml(res);
+        attachDeleteButtons(body);
+
+        const modal = document.getElementById('nikDetailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        lucide.createIcons({ nodes: [modal] });
+      }
+
+      function closeNikDetailModal() {
+        const modal = document.getElementById('nikDetailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        state.modalNik = null;
+      }
+
+      function updateTxNikLiveStatus() {
+        const input = document.getElementById('txNik');
+        const box = document.getElementById('txNikLiveStatus');
+        const clean = normalizeNik(input.value);
+        if (!clean) {
+          box.innerHTML = '';
+          return;
+        }
+        const dateVal = document.getElementById('txDate').value || state.checkDate;
+        const res = evaluateNik(clean, dateVal);
+        if (!res.isFirstTime && !document.getElementById('txName').value) {
+          document.getElementById('txName').value = res.name;
+        }
+        if (res.isFirstTime) {
+          box.innerHTML = `<span class="text-emerald-700 font-medium">NIK baru — dapat membeli.</span>`;
+        } else if (res.eligible) {
+          box.innerHTML = `<span class="text-emerald-700 font-medium">Layak membeli (${escapeHtml(res.name)} · terakhir ${res.daysSince} hari lalu).</span>`;
+        } else {
+          box.innerHTML = `<span class="text-rose-700 font-semibold">Peringatan: ${escapeHtml(res.name)} baru membeli ${res.daysSince} hari lalu (${formatDateID(res.lastTx.date)}). Layak lagi ${formatDateID(res.nextEligibleDate)}.</span>`;
+        }
+      }
+
+      function attachDeleteButtons(root) {
+        root.querySelectorAll('[data-delete-tx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.role !== 'manajer') {
+              showToast('Hanya Manajer yang dapat menghapus transaksi.', 'warning');
+              return;
+            }
+            const txId = btn.dataset.deleteTx;
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx) return;
+            openConfirmModal({
+              title: 'Hapus Transaksi?',
+              message: `Hapus transaksi ${tx.name} (${tx.nik}) tanggal ${formatDateID(tx.date, true)}? Status kelayakan akan dihitung ulang otomatis.`,
+              okText: 'Hapus',
+              onConfirm: () => {
+                state.transactions = state.transactions.filter(t => t.id !== txId);
+                saveState();
+                renderAll();
+                if (state.modalNik) {
+                  if (getTransactionsForNik(state.modalNik).length > 0) {
+                    openNikDetailModal(state.modalNik);
+                  } else {
+                    closeNikDetailModal();
+                  }
+                }
+                showToast('Transaksi berhasil dihapus.');
+              }
+            });
+          });
+        });
+      }
+
+      // ---------- Mutations ----------
+      function addTransaction({ nik, name, date, qty, category, officer, note }) {
+        const cleanNik = normalizeNik(nik);
+        state.transactions.push({
+          id: generateId(),
+          nik: cleanNik,
+          name: name.trim(),
+          date,
+          qty: Number(qty) || 1,
+          category: category || 'Rumah Tangga',
+          officer: officer || (state.role === 'manajer' ? 'Manajer' : 'Petugas'),
+          note: note || ''
+        });
+        saveState();
+        renderAll();
+      }
+
+      function parseAndImportRows(rawText) {
+        const lines = rawText
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean);
+        if (lines.length === 0) {
+          showToast('Tidak ada baris data untuk diimpor.', 'warning');
+          return;
+        }
+        let added = 0;
+        let skipped = 0;
+        for (const line of lines) {
+          // Support comma, semicolon, or tab separated
+          const sep = line.includes('\t') ? '\t' : line.includes(';') ? ';' : ',';
+          const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+          if (cols.length < 3) {
+            skipped++;
+            continue;
+          }
+          // Skip header row if detected
+          if (cols[0].toLowerCase() === 'nik') continue;
+          const nik = normalizeNik(cols[0]);
+          const name = cols[1];
+          const date = cols[2];
+          if (!nik || !name || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            skipped++;
+            continue;
+          }
+          const qty = Math.max(1, parseInt(cols[3], 10) || 1);
+          const category = cols[4] || 'Rumah Tangga';
+          const officer = cols[5] || (state.role === 'manajer' ? 'Manajer' : 'Petugas');
+          const note = cols[6] || 'Impor CSV';
+          state.transactions.push({ id: generateId(), nik, name, date, qty, category, officer, note });
+          added++;
+        }
+        if (added > 0) {
+          state.isDemo = false;
+          saveState();
+          renderAll();
+          showToast(`${added} transaksi berhasil diimpor${skipped ? ` (${skipped} baris dilewati)` : ''}.`);
+          document.getElementById('bulkPasteInput').value = '';
+        } else {
+          showToast('Tidak ada baris valid. Pastikan format: NIK, Nama, YYYY-MM-DD.', 'error');
+        }
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function renderAll() {
+        renderRoleUI();
+        renderTabs();
+        renderDemoBanner();
+        renderKPIs();
+        renderQuickChips();
+        renderCheckResult();
+        renderRecentTransactions();
+        renderNikTable();
+        lucide.createIcons();
+      }
+
+      // ---------- Events ----------
+      function bindEvents() {
+        // Role switcher
+        document.getElementById('roleBtnManajer').addEventListener('click', () => {
+          state.role = 'manajer';
+          saveState();
+          renderAll();
+          showToast('Mode Manajer aktif (akses penuh).', 'info');
+        });
+        document.getElementById('roleBtnPetugas').addEventListener('click', () => {
+          state.role = 'petugas';
+          saveState();
+          renderAll();
+          showToast('Mode Petugas aktif (cek kelayakan & catat transaksi).', 'info');
+        });
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeTab = btn.dataset.tab;
+            renderTabs();
+            lucide.createIcons();
+          });
+        });
+
+        document.getElementById('btnGoToAllHistory').addEventListener('click', () => {
+          state.activeTab = 'riwayat';
+          renderTabs();
+          lucide.createIcons();
+        });
+
+        // Check date input
+        const checkDateInput = document.getElementById('checkDateInput');
+        checkDateInput.value = state.checkDate;
+        checkDateInput.addEventListener('change', () => {
+          if (checkDateInput.value) {
+            state.checkDate = checkDateInput.value;
+            renderAll();
+          }
+        });
+
+        // Check NIK form
+        const checkNikInput = document.getElementById('checkNikInput');
+        const btnClearNik = document.getElementById('btnClearNik');
+        checkNikInput.addEventListener('input', () => {
+          btnClearNik.classList.toggle('hidden', !checkNikInput.value);
+        });
+        btnClearNik.addEventListener('click', () => {
+          checkNikInput.value = '';
+          btnClearNik.classList.add('hidden');
+          state.lastCheckedNik = '';
+          renderCheckResult();
+          checkNikInput.focus();
+        });
+        document.getElementById('checkForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const clean = normalizeNik(checkNikInput.value);
+          if (!clean) {
+            showToast('Masukkan NIK pembeli terlebih dahulu.', 'warning');
+            return;
+          }
+          checkNikInput.value = clean;
+          state.lastCheckedNik = clean;
+          renderCheckResult();
+        });
+
+        // Transaction form
+        document.getElementById('txDate').value = state.checkDate;
+        document.getElementById('txNik').addEventListener('input', updateTxNikLiveStatus);
+        document.getElementById('txDate').addEventListener('change', updateTxNikLiveStatus);
+        document.getElementById('btnResetTxForm').addEventListener('click', () => {
+          document.getElementById('txForm').reset();
+          document.getElementById('txDate').value = state.checkDate;
+          document.getElementById('txOfficer').value = state.role === 'manajer' ? 'Manajer' : 'Petugas';
+          document.getElementById('txNikLiveStatus').innerHTML = '';
+        });
+
+        document.getElementById('txForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const nik = normalizeNik(document.getElementById('txNik').value);
+          const name = document.getElementById('txName').value.trim();
+          const date = document.getElementById('txDate').value;
+          const qty = Math.max(1, parseInt(document.getElementById('txQty').value, 10) || 1);
+          const category = document.getElementById('txCategory').value;
+          const officer = document.getElementById('txOfficer').value.trim() || (state.role === 'manajer' ? 'Manajer' : 'Petugas');
+          const note = document.getElementById('txNote').value.trim();
+
+          if (!nik || !name || !date) {
+            showToast('NIK, Nama, dan Tanggal wajib diisi.', 'error');
+            return;
+          }
+
+          const check = evaluateNik(nik, date);
+          const finalize = (extraNote = '') => {
+            addTransaction({
+              nik,
+              name,
+              date,
+              qty,
+              category,
+              officer,
+              note: extraNote ? `${note ? note + ' | ' : ''}${extraNote}` : note
+            });
+            state.lastCheckedNik = nik;
+            document.getElementById('txForm').reset();
+            document.getElementById('txDate').value = state.checkDate;
+            document.getElementById('txOfficer').value = state.role === 'manajer' ? 'Manajer' : 'Petugas';
+            document.getElementById('txNikLiveStatus').innerHTML = '';
+            showToast(`Transaksi ${name} berhasil disimpan.`);
+          };
+
+          if (!check.eligible) {
+            openConfirmModal({
+              title: 'NIK Belum Layak (< 7 Hari)',
+              message: `${name} (${nik}) baru membeli pada ${formatDateID(check.lastTx.date, true)} (${check.daysSince} hari lalu). Seharusnya boleh membeli kembali pada ${formatDateID(check.nextEligibleDate, true)}. Tetap catat sebagai pengecualian?`,
+              okText: 'Tetap Catat (Override)',
+              okClass: 'bg-amber-600 hover:bg-amber-700',
+              requireReason: true,
+              onConfirm: reason => {
+                finalize(`Override: ${reason || 'Kebijakan manajer'}`);
+              }
+            });
+            return;
+          }
+
+          finalize();
+        });
+
+        // Bulk CSV Import
+        document.getElementById('btnImportPaste').addEventListener('click', () => {
+          parseAndImportRows(document.getElementById('bulkPasteInput').value);
+        });
+        document.getElementById('csvFileInput').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            parseAndImportRows(String(ev.target.result || ''));
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+        document.getElementById('btnDownloadTemplate').addEventListener('click', () => {
+          const csv = 'NIK,Nama,Tanggal,Jumlah,Kategori,Petugas,Catatan\n3505010000000099,Budi Santoso,2026-12-10,1,Rumah Tangga,Petugas,Contoh\n';
+          triggerDownload('template_transaksi_lpg_kdkmp.csv', csv, 'text/csv;charset=utf-8;');
+          showToast('Template CSV diunduh.', 'info');
+        });
+
+        // History Filters
+        document.getElementById('historySearchInput').addEventListener('input', e => {
+          state.historySearch = e.target.value;
+          renderNikTable();
+        });
+        document.getElementById('historySortSelect').addEventListener('change', e => {
+          state.historySort = e.target.value;
+          renderNikTable();
+        });
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.historyFilter = btn.dataset.filter;
+            renderNikTable();
+          });
+        });
+
+        // Export / Backup / Restore
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+          const header = 'NIK,Nama,Tanggal,Jumlah,Kategori,Petugas,Catatan';
+          const lines = state.transactions.map(t =>
+            [t.nik, t.name, t.date, t.qty, t.category || '', t.officer || '', t.note || '']
+              .map(v => `"${String(v).replace(/"/g, '""')}"`)
+              .join(',')
+          );
+          triggerDownload(`riwayat_lpg_kdkmp_panggungasri_${toISODate(new Date())}.csv`, [header, ...lines].join('\n'), 'text/csv;charset=utf-8;');
+          showToast('File CSV berhasil diekspor.');
+        });
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const payload = JSON.stringify({ app: 'KDKMP Panggungasri LPG 3kg', exportedAt: new Date().toISOString(), transactions: state.transactions }, null, 2);
+          triggerDownload(`backup_lpg_kdkmp_${toISODate(new Date())}.json`, payload, 'application/json');
+          showToast('Backup JSON berhasil diunduh.');
+        });
+        document.getElementById('jsonRestoreInput').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const parsed = JSON.parse(String(ev.target.result || '{}'));
+              const arr = Array.isArray(parsed) ? parsed : parsed.transactions;
+              if (!Array.isArray(arr)) throw new Error('Invalid format');
+              state.transactions = arr.map(t => ({
+                id: t.id || generateId(),
+                nik: normalizeNik(t.nik),
+                name: String(t.name || ''),
+                date: String(t.date || ''),
+                qty: Number(t.qty) || 1,
+                category: String(t.category || 'Rumah Tangga'),
+                officer: String(t.officer || ''),
+                note: String(t.note || '')
+              })).filter(t => t.nik && t.date);
+              state.isDemo = false;
+              saveState();
+              renderAll();
+              showToast(`Backup dipulihkan: ${state.transactions.length} transaksi.`);
+            } catch (err) {
+              showToast('File backup JSON tidak valid.', 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        // Clear Demo / Danger zone
+        const clearAllHandler = () => {
+          openConfirmModal({
+            title: 'Hapus Semua Transaksi?',
+            message: 'Semua riwayat transaksi LPG 3 kg di perangkat ini akan dihapus agar Anda bisa mulai mengisi data asli. Tindakan ini tidak dapat dibatalkan kecuali Anda memiliki file backup.',
+            okText: 'Hapus Semua',
+            onConfirm: () => {
+              state.transactions = [];
+              state.isDemo = false;
+              state.lastCheckedNik = '';
+              saveState();
+              renderAll();
+              showToast('Semua data telah dibersihkan.', 'info');
+            }
+          });
+        };
+        document.getElementById('btnDismissClearDemo').addEventListener('click', clearAllHandler);
+        document.getElementById('btnClearAllData').addEventListener('click', clearAllHandler);
+        document.getElementById('btnLoadDemo').addEventListener('click', () => {
+          state.transactions = buildDemoTransactions();
+          state.isDemo = true;
+          state.lastCheckedNik = '';
+          saveState();
+          renderAll();
+          showToast('Data contoh berhasil dimuat ulang.', 'info');
+        });
+
+        // Modals
+        document.getElementById('btnCloseNikModal').addEventListener('click', closeNikDetailModal);
+        document.getElementById('btnCloseNikModalFooter').addEventListener('click', closeNikDetailModal);
+        document.getElementById('btnModalQuickCheck').addEventListener('click', () => {
+          if (state.modalNik) {
+            state.lastCheckedNik = state.modalNik;
+            document.getElementById('checkNikInput').value = state.modalNik;
+            document.getElementById('btnClearNik').classList.remove('hidden');
+            state.activeTab = 'cek';
+            closeNikDetailModal();
+            renderAll();
+          }
+        });
+        document.getElementById('nikDetailModal').addEventListener('click', e => {
+          if (e.target.id === 'nikDetailModal') closeNikDetailModal();
+        });
+
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btnConfirmOk').addEventListener('click', () => {
+          if (!confirmCallback) return;
+          const reason = document.getElementById('confirmReasonInput').value.trim();
+          if (confirmCallback.requireReason && !reason) {
+            showToast('Masukkan alasan pengecualian terlebih dahulu.', 'warning');
+            return;
+          }
+          const fn = confirmCallback.onConfirm;
+          closeConfirmModal();
+          fn(reason);
+        });
+        document.getElementById('confirmModal').addEventListener('click', e => {
+          if (e.target.id === 'confirmModal') closeConfirmModal();
+        });
+      }
+
+      // Init
+      loadState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
